@@ -1,0 +1,59 @@
+services:
+  max: &main
+    restart: "no"
+    build:
+      context: .
+    env_file:
+      - ./.env
+
+    environment:
+      - HOST=0.0.0.0
+      - DB_HOST=postgres
+      - DB_PORT=5432
+
+    entrypoint: [ "python", "run.py" ]
+
+    networks:
+      - local_net
+
+  postgres:
+      restart: "on-failure"
+      image: "postgres:15-alpine"
+
+      env_file:
+          - ./.env
+
+      environment:
+          - POSTGRES_USER=${DB_USER}
+          - POSTGRES_PASSWORD=${DB_PASSWORD}
+          - POSTGRES_DB=${DB_NAME}
+
+      ports:
+          - ${DB_PORT}:5432
+
+      volumes:
+          - ${POSTGRES_DATA_VOLUME}:/var/lib/postgresql/data
+
+      networks:
+          - local_net
+
+  run_migrations:
+    # запуск миграций, alembic.ini будет автоматически сгенерирован по переменным среды
+    # скрипт запуска: docker-compose -f docker-compose.local.yml run --rm --build run_migrations
+    restart: "unless-stopped"
+    <<: *main
+    ports: [ ]
+
+    entrypoint: [ "/bin/bash", "./scripts/run_migrations_from_container.sh" ]
+    working_dir: "/var/project"
+
+    volumes:
+      - ./migrations:/var/project/migrations
+      - ./scripts:/var/project/scripts
+
+
+
+
+
+networks:
+  local_net:
