@@ -1,4 +1,5 @@
 import os
+from urllib import parse
 
 
 class ConfigError(KeyError):
@@ -26,9 +27,13 @@ class ConfigAbstract:
 try:
     class AppConfig(ConfigAbstract):
         BOT_TOKEN = os.getenv("BOT_TOKEN")
-        API_URL = os.getenv("API_URL")
-        MEASURES_URL = os.getenv("MEASURES_URL")
+        API_URL = os.getenv("API_URL", "https://stown.ooo/")
+        MEASURES_URL = os.getenv("MEASURES_URL", "https://measures.stown.ooo/")
         POSTGRES_DATA_VOLUME = os.getenv("POSTGRES_DATA_VOLUME")
+        STOWN_CLIENT_ID = os.getenv("STOWN_CLIENT_ID")
+        STOWN_CLIENT_SECRET = os.getenv("STOWN_CLIENT_SECRET")
+        STOWN_AUTH_URL = os.getenv("STOWN_AUTH_URL", "https://stown.ooo/o/token")
+        TEST_PASSWORD = os.getenv("TEST_PASSWORD")
 
     class DBConfig(ConfigAbstract):
         DB_HOST = os.getenv("DB_HOST")
@@ -37,8 +42,32 @@ try:
         DB_USER = os.getenv("DB_USER")
         DB_PASSWORD = os.getenv("DB_PASSWORD")
 
+        @property
+        def db_conn_str(self) -> str:
+            """
+            Строка подключения к БД с использованием синхронного драйвера.
+            """
+            return (
+                f"postgresql://{self.DB_USER}:{parse.quote(self.DB_PASSWORD)}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+            )
+
+        @property
+        def async_db_conn_str(self) -> str:
+            """
+            Строка подключения к БД с использованием асинхронного драйвера.
+            """
+            return f"postgresql+asyncpg://{self.DB_USER}:{parse.quote(self.DB_PASSWORD)}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}?ssl=disable"
+
+
     AppConfig.ensure_configured()
     DBConfig.ensure_configured()
 
+    class Config(
+        AppConfig,
+        DBConfig
+    ):
+        pass
 except KeyError as e:
     raise ConfigError(f"Unable to found environment variable {e!s}") from e
+
+config = Config()

@@ -1,0 +1,3018 @@
+openapi: 3.0.3
+info:
+  title: ISmartbox
+  version: 1.0.0
+paths:
+  /api-docs/schema/:
+    get:
+      operationId: api_docs_schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - ru
+      tags:
+      - api-docs
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/acount/auth/logout/:
+    get:
+      operationId: api_acount_auth_logout_retrieve
+      description: |-
+        This is the magic.
+
+        Overrides `.as_view()` so that it takes an `actions` keyword that performs
+        the binding of HTTP methods to actions on the Resource.
+
+        For example, to create a concrete view binding the 'GET' and 'POST' methods
+        to the 'list' and 'create' actions...
+
+        view = MyViewSet.as_view({'get': 'list', 'post': 'create'})
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/acount/auth/refresh/:
+    post:
+      operationId: api_acount_auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthTokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthTokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthTokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenRefresh'
+          description: ''
+  /api/acount/auth/token/:
+    post:
+      operationId: api_acount_auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthTokenObtainSrializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthTokenObtainSrializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthTokenObtainSrializer'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenObtainSrializer'
+          description: ''
+  /api/acount/auth/verify/:
+    post:
+      operationId: api_acount_auth_verify_create
+      description: |-
+        Takes a token and indicates if it is valid.  This view provides no
+        information about a token's fitness for a particular use.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenVerify'
+          description: ''
+  /api/acount/manage/change-password/:
+    post:
+      operationId: api_acount_manage_change_password_create
+      description: |-
+        изменение пароля (всегда у текущего порльзователя)
+
+        :return: в случае успеха вернет пользователя иначе список ошибок
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+  /api/acount/manage/password_reset/phone/send-sms/:
+    post:
+      operationId: api_acount_manage_password_reset_phone_send_sms_create
+      description: |-
+        отправка кода востановления пароля
+
+        :return: reset_id
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPaswordSMSRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPaswordSMSRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetPaswordSMSRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetPasswordSMSResponse'
+          description: ''
+  /api/acount/manage/password_reset/phone/set-password/:
+    post:
+      operationId: api_acount_manage_password_reset_phone_set_password_create
+      description: Смена пароля
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordSetPasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordSetPasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordSetPasswordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetPasswordSetPasswordRequest'
+          description: ''
+  /api/acount/manage/password_reset/phone/verify-sms/:
+    post:
+      operationId: api_acount_manage_password_reset_phone_verify_sms_create
+      description: Подтверждение кода для востановления пароля
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordSMSValidateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordSMSValidateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordSMSValidateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetPasswordSMSValidateRequest'
+          description: ''
+  /api/acount/oauth2/get-token/measures:
+    post:
+      operationId: api_acount_oauth2_get_token_measures_create
+      description: |-
+        This mixin decouples Django OAuth Toolkit from OAuthLib.
+
+        Users can configure the Server, Validator and OAuthlibCore
+        classes used by this mixin by setting the following class
+        variables:
+
+          * server_class
+          * validator_class
+          * oauthlib_backend_class
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/acount/profile/:
+    get:
+      operationId: api_acount_profile_retrieve
+      description: Получение  информации о текущем пользователе
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileInfoResponse'
+          description: ''
+  /api/acount/profile/avatar/:
+    post:
+      operationId: api_acount_profile_avatar_create
+      description: |-
+        загрузка аватарки (content-type: multipart/form-data)
+        Название поля: avatar
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvatarRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvatarRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvatarRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+  /api/acount/profile/delete/:
+    post:
+      operationId: api_acount_profile_delete_create
+      description: Удаление профиля
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/acount/profile/edit/:
+    post:
+      operationId: api_acount_profile_edit_create
+      description: Редактирвание профиля текущего пользователя
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileEditRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileEditRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileEditRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+  /api/acount/registration/create/:
+    post:
+      operationId: api_acount_registration_create_create
+      description: |-
+        ОБеспечивает множество сериализаторов рапределенных по методам
+
+        Example:
+
+            class MyClass(MultiSerializerMixin, Parrent):
+
+                serializer_classes = {
+                    'list': serializers.ListBoxSerializer,
+                    'create': serializers.BoxRighSerializer,
+                    'destroy': serializers.BoxRuleListSerializer,
+                }
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationSerializerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegistrationSerializerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegistrationSerializerRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationSerializerResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+  /api/acount/registration/sendsms/:
+    post:
+      operationId: api_acount_registration_sendsms_create
+      description: |-
+        ОБеспечивает множество сериализаторов рапределенных по методам
+
+        Example:
+
+            class MyClass(MultiSerializerMixin, Parrent):
+
+                serializer_classes = {
+                    'list': serializers.ListBoxSerializer,
+                    'create': serializers.BoxRighSerializer,
+                    'destroy': serializers.BoxRuleListSerializer,
+                }
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendSMSSerializerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendSMSSerializerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendSMSSerializerRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendSMSSerializerResponse'
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+  /api/acount/registration/verify/:
+    post:
+      operationId: api_acount_registration_verify_create
+      description: |-
+        ОБеспечивает множество сериализаторов рапределенных по методам
+
+        Example:
+
+            class MyClass(MultiSerializerMixin, Parrent):
+
+                serializer_classes = {
+                    'list': serializers.ListBoxSerializer,
+                    'create': serializers.BoxRighSerializer,
+                    'destroy': serializers.BoxRuleListSerializer,
+                }
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyUserSerializerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyUserSerializerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyUserSerializerRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyUserSerializerResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account generic response'
+          description: ''
+  /api/admin/box/add:
+    post:
+      operationId: api_admin_box_add_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Box'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Box'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Box'
+        required: true
+      security:
+      - oauth2:
+        - superadmin
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Box'
+          description: ''
+  /api/control//camera/:
+    get:
+      operationId: api_control_camera_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Camera'
+          description: ''
+    post:
+      operationId: api_control_camera_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Camera'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Camera'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Camera'
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Camera'
+          description: ''
+  /api/control//camera/{id}/:
+    get:
+      operationId: api_control_camera_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Camera'
+          description: ''
+    post:
+      operationId: api_control_camera_create_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Camera'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Camera'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Camera'
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Camera'
+          description: ''
+    delete:
+      operationId: api_control_camera_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/control/box/:
+    get:
+      operationId: api_control_box_list
+      description: |-
+        Взаимодействие с ящиком
+        list: получение доступных ящиков
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BoxObjectUser'
+          description: ''
+  /api/control/box-add/:
+    post:
+      operationId: api_control_box_add_create
+      description: Создание нового ящика с привязкой к текущему пользователю
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoxCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoxCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoxCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxObjectUser'
+          description: ''
+  /api/control/box-close/:
+    post:
+      operationId: api_control_box_close_create
+      description: Закрытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-invert/:
+    post:
+      operationId: api_control_box_invert_create
+      description: Инверсия состояния замка
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-invert/card/:
+    post:
+      operationId: api_control_box_invert_card_create
+      description: Открытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-invert/personal-code/:
+    post:
+      operationId: api_control_box_invert_personal_code_create
+      description: Открытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-ivert/card/:
+    post:
+      operationId: api_control_box_ivert_card_create
+      description: Открытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-open/:
+    post:
+      operationId: api_control_box_open_create
+      description: Открытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ControlBoxUserRequestSerilializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-open/card/:
+    post:
+      operationId: api_control_box_open_card_create
+      description: Открытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeyCardCheckSrerializer'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box-open/personal-code/:
+    post:
+      operationId: api_control_box_open_personal_code_create
+      description: Открытие ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalCodeBox'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PersonalCodeBox'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PersonalCodeBox'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxOpenResponseSerilize'
+          description: ''
+  /api/control/box/geo/:
+    post:
+      operationId: api_control_box_geo_create
+      description: |-
+        Получение ящиков по геолокации
+
+        :param lat: широта (в мировых координатах (обычные))
+
+        :param lot: долгота (в мировых координатах (обычные))
+
+        :param radius: радиус в метрах (макс 300м)
+
+        :return: Список ящиков в радиусе к которым у пользователя есть доступ
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeoBoxRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GeoBoxRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GeoBoxRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BoxObjectUser'
+          description: ''
+  /api/control/box/photo/:
+    post:
+      operationId: api_control_box_photo_create
+      description: |-
+        Загрузка фото ящика
+        Content-type: multipart/form-data
+        Поля:
+            box_id: id ящика
+            photo: фото ящика
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoxPhotoSetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoxPhotoSetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoxPhotoSetRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+          description: ''
+  /api/control/check-phone/:
+    post:
+      operationId: api_control_check_phone_create
+      description: |-
+        This is the magic.
+
+        Overrides `.as_view()` so that it takes an `actions` keyword that performs
+        the binding of HTTP methods to actions on the Resource.
+
+        For example, to create a concrete view binding the 'GET' and 'POST' methods
+        to the 'list' and 'create' actions...
+
+        view = MyViewSet.as_view({'get': 'list', 'post': 'create'})
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckPhoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckPhoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckPhoneRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckPhoneResponse'
+          description: ''
+  /api/control/key-card/:
+    get:
+      operationId: api_control_key_card_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KeyCardCRUD'
+          description: ''
+    post:
+      operationId: api_control_key_card_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyCardCRUD'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeyCardCRUD'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeyCardCRUD'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyCardCRUD'
+          description: ''
+  /api/control/key-card/{id}/:
+    get:
+      operationId: api_control_key_card_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyCardCRUD'
+          description: ''
+    post:
+      operationId: api_control_key_card_create_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KeyCardCRUD'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/KeyCardCRUD'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/KeyCardCRUD'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyCardCRUD'
+          description: ''
+    delete:
+      operationId: api_control_key_card_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/control/key-card/list/{box_key}/:
+    get:
+      operationId: api_control_key_card_list_list
+      description: |-
+        This is the magic.
+
+        Overrides `.as_view()` so that it takes an `actions` keyword that performs
+        the binding of HTTP methods to actions on the Resource.
+
+        For example, to create a concrete view binding the 'GET' and 'POST' methods
+        to the 'list' and 'create' actions...
+
+        view = MyViewSet.as_view({'get': 'list', 'post': 'create'})
+      parameters:
+      - in: path
+        name: box_key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KeyCardBoxList'
+          description: ''
+  /api/control/my-box/:
+    get:
+      operationId: api_control_my_box_list
+      description: |-
+        Управление ящиком (CRUD)
+        В этой API Зможно работать только со своими ящиками
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BoxObjectUser'
+          description: ''
+    post:
+      operationId: api_control_my_box_create
+      description: Создание нового ящика с привязкой к текущему пользователю
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoxCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoxCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoxCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxObjectUser'
+          description: ''
+  /api/control/my-box/{box_id}/photo/:
+    post:
+      operationId: api_control_my_box_photo_create
+      description: |-
+        Загрузка фото ящика
+        Content-type: multipart/form-data
+        Поля:
+            photo: фото ящика
+      parameters:
+      - in: path
+        name: box_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoxPhotoByIdRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoxPhotoByIdRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoxPhotoByIdRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+          description: ''
+  /api/control/my-box/{id}/:
+    get:
+      operationId: api_control_my_box_retrieve
+      description: |-
+        Управление ящиком (CRUD)
+        В этой API Зможно работать только со своими ящиками
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxObjectUser'
+          description: ''
+    post:
+      operationId: api_control_my_box_create_2
+      description: обновление мнформации о ящике
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditableBox'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EditableBox'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EditableBox'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditableBox'
+          description: ''
+    delete:
+      operationId: api_control_my_box_destroy
+      description: |-
+        Управление ящиком (CRUD)
+        В этой API Зможно работать только со своими ящиками
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/control/my-box/{id}/history/:
+    get:
+      operationId: api_control_my_box_history_list
+      parameters:
+      - in: query
+        name: access_type
+        schema:
+          type: string
+          title: Тип доступа
+          enum:
+          - keycard
+          - personal_code
+          - site
+      - in: query
+        name: box
+        schema:
+          type: integer
+      - in: query
+        name: datetime
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: do_type
+        schema:
+          type: string
+          title: Тип действия
+          enum:
+          - close
+          - invert
+          - open
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoryAccessLogList'
+          description: ''
+  /api/control/personal-code/:
+    get:
+      operationId: api_control_personal_code_list
+      description: Получение списка персональных кодов для ящиков текущего пользователя
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PersonalCodeCreate'
+          description: ''
+    post:
+      operationId: api_control_personal_code_create
+      description: Создание персонального кода для ящика
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalCodeCreate'
+          description: ''
+    delete:
+      operationId: api_control_personal_code_destroy
+      description: Удаление персонального кода
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/control/rule/:
+    get:
+      operationId: api_control_rule_list
+      description: Возвращает список прав, которые выдал текущий пользователь
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BoxRightObject'
+          description: ''
+    post:
+      operationId: api_control_rule_create
+      description: |-
+        Взаимодействие с ящиком
+        create: выдача прав на доступ к ящику
+        delete: удаления права на доступ к ящику
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoxAccess'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoxAccess'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoxAccess'
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoxAccess'
+          description: ''
+  /api/control/rule-history/:
+    get:
+      operationId: api_control_rule_history_list
+      parameters:
+      - in: query
+        name: box
+        schema:
+          type: integer
+      - in: query
+        name: datetime
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: user
+        schema:
+          type: string
+          format: uuid
+          title: Унитальный идентификатор
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRuleHistoryList'
+          description: ''
+  /api/control/rule/{id}/:
+    delete:
+      operationId: api_control_rule_destroy
+      description: |-
+        Взаимодействие с ящиком
+        create: выдача прав на доступ к ящику
+        delete: удаления права на доступ к ящику
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/control/status-lock/{key}/{status}/:
+    post:
+      operationId: api_control_status_lock_create
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]+$
+        required: true
+      - in: path
+        name: status
+        schema:
+          type: string
+          pattern: ^online|offline$
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenericResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenericResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+          description: ''
+  /api/control/status-lock/{key}/{subkey}/{status}/:
+    post:
+      operationId: api_control_status_lock_create_2
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]+$
+        required: true
+      - in: path
+        name: status
+        schema:
+          type: string
+          pattern: ^online|offline$
+        required: true
+      - in: path
+        name: subkey
+        schema:
+          type: string
+          pattern: ^\w+$
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenericResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenericResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+          description: ''
+  /api/measures/assign-user:
+    post:
+      operationId: api_measures_assign_user_create
+      description: Связывание пользователя с внешней системой
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+  /api/measures/check-phone:
+    post:
+      operationId: api_measures_check_phone_create
+      description: Проверка номера телефона из внешней системы
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/measures/home-by-user:
+    post:
+      operationId: api_measures_home_by_user_create
+      description: Получение id дома по пользователю
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Request'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Request'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+  /api/measures/measures/history:
+    get:
+      operationId: api_measures_measures_history_retrieve
+      description: |-
+        This is the magic.
+
+        Overrides `.as_view()` so that it takes an `actions` keyword that performs
+        the binding of HTTP methods to actions on the Resource.
+
+        For example, to create a concrete view binding the 'GET' and 'POST' methods
+        to the 'list' and 'create' actions...
+
+        view = MyViewSet.as_view({'get': 'list', 'post': 'create'})
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/measures/my-home:
+    get:
+      operationId: api_measures_my_home_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+  /api/measures/remove-link:
+    post:
+      operationId: api_measures_remove_link_create
+      description: Связывание пользователя с внешней системой
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+          description: ''
+  /api/measures/user/phone/{phone}/builds/structure:
+    post:
+      operationId: api_measures_user_phone_builds_structure_create
+      parameters:
+      - in: path
+        name: phone
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuildsStructureType'
+          description: ''
+  /api/measures/users/:
+    post:
+      operationId: api_measures_users_create
+      description: Получение списка пользоватлей
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Request'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Request'
+        required: true
+      security:
+      - jwtAuth: []
+      - basicAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Response'
+          description: ''
+components:
+  schemas:
+    ? ''
+    : type: object
+      properties:
+        user_id:
+          type: string
+        home_id:
+          type: integer
+      required:
+      - home_id
+      - user_id
+    AccessType7a3Enum:
+      enum:
+      - deny
+      - pass
+      type: string
+    Account generic response:
+      type: object
+      properties:
+        is_success:
+          type: boolean
+        msg:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - is_success
+    ActionTypeEnum:
+      enum:
+      - create
+      - update
+      - delete
+      type: string
+    AlgorithmEnum:
+      enum:
+      - simple
+      type: string
+    AuthTokenObtainSrializer:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    AuthTokenRefresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    AvatarRequest:
+      type: object
+      properties:
+        avatar:
+          type: string
+          format: uri
+      required:
+      - avatar
+    Box:
+      type: object
+      properties:
+        name:
+          type: string
+          title: Имя ящика
+          maxLength: 255
+        key:
+          type: string
+          format: uuid
+          title: Уникальный ID ящика
+        sub_key:
+          type: string
+          nullable: true
+          title: Идентификатор замка в рамках ящика
+          maxLength: 32
+        addr:
+          type: string
+          nullable: true
+          title: Адрес ящика
+        geo_lat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          title: Широта
+        geo_lon:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+          title: Долгота
+        kladr_id:
+          type: string
+          nullable: true
+          title: КЛАДР
+          maxLength: 20
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BoxStatusEnum'
+          title: Статус
+          minimum: -2147483648
+          maximum: 2147483647
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          title: Тип замка
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          title: Фото ящика
+        polymorphic_ctype:
+          type: integer
+          readOnly: true
+          nullable: true
+        owner:
+          type: string
+          format: uuid
+          title: Владелец
+      required:
+      - key
+      - name
+      - owner
+      - polymorphic_ctype
+      - sub_key
+    BoxAccess:
+      oneOf:
+      - $ref: '#/components/schemas/BoxAccessSimple'
+      - $ref: '#/components/schemas/BoxAccessTime'
+      - $ref: '#/components/schemas/BoxAccessWeekDay'
+      discriminator:
+        propertyName: resourcetype
+        mapping:
+          BoxAccessSimple: '#/components/schemas/BoxAccessSimple'
+          BoxTimeAcess: '#/components/schemas/BoxAccessTime'
+          BoxWeekDayAcess: '#/components/schemas/BoxAccessWeekDay'
+    BoxAccessShareRule:
+      type: object
+      properties:
+        id:
+          type: integer
+        user:
+          type: string
+        box:
+          type: integer
+        is_one_access:
+          type: boolean
+        user_granted_name:
+          type: string
+          nullable: true
+        is_time_access:
+          type: boolean
+          nullable: true
+        avatar_url:
+          type: string
+          nullable: true
+      required:
+      - box
+      - id
+      - is_one_access
+      - user
+    BoxAccessSimple:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        phone:
+          type: string
+          writeOnly: true
+          maxLength: 12
+        polymorphic_ctype:
+          type: string
+          title: Имя класса модели
+          readOnly: true
+        is_one_access:
+          type: boolean
+          title: Однократное открытие?
+        access_type:
+          allOf:
+          - $ref: '#/components/schemas/AccessType7a3Enum'
+          title: Тип правила
+        priority:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          default: 100
+          title: Приоритет
+        datetime_start:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата/Время с которого начинает действовать правило
+        datetime_end:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата/Время с которого заканчивается действовать правило
+        box:
+          type: integer
+          title: Ящик
+      required:
+      - box
+      - id
+      - is_one_access
+      - phone
+      - polymorphic_ctype
+    BoxAccessTime:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        phone:
+          type: string
+          writeOnly: true
+          maxLength: 12
+        polymorphic_ctype:
+          type: string
+          title: Имя класса модели
+          readOnly: true
+        is_one_access:
+          type: boolean
+          title: Однократное открытие?
+        access_type:
+          allOf:
+          - $ref: '#/components/schemas/AccessType7a3Enum'
+          title: Тип правила
+        priority:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          default: 100
+          title: Приоритет
+        datetime_start:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата/Время с которого начинает действовать правило
+        datetime_end:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата/Время с которого заканчивается действовать правило
+        time_start:
+          type: string
+          format: time
+          title: Время с которого появляется доступ/запрет
+        time_end:
+          type: string
+          format: time
+          title: Время с которого заканчивается доступ/запрет
+        box:
+          type: integer
+          title: Ящик
+      required:
+      - box
+      - id
+      - is_one_access
+      - phone
+      - polymorphic_ctype
+      - time_end
+      - time_start
+    BoxAccessWeekDay:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        phone:
+          type: string
+          writeOnly: true
+          maxLength: 12
+        polymorphic_ctype:
+          type: string
+          title: Имя класса модели
+          readOnly: true
+        is_one_access:
+          type: boolean
+          title: Однократное открытие?
+        access_type:
+          allOf:
+          - $ref: '#/components/schemas/AccessType7a3Enum'
+          title: Тип правила
+        priority:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          default: 100
+          title: Приоритет
+        datetime_start:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата/Время с которого начинает действовать правило
+        datetime_end:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата/Время с которого заканчивается действовать правило
+        weekdays:
+          allOf:
+          - $ref: '#/components/schemas/WeekdaysEnum'
+          title: Дни недели
+        box:
+          type: integer
+          title: Ящик
+      required:
+      - box
+      - id
+      - is_one_access
+      - phone
+      - polymorphic_ctype
+      - weekdays
+    BoxCreate:
+      type: object
+      properties:
+        addr:
+          type: string
+          maxLength: 256
+        name:
+          type: string
+          maxLength: 256
+        key:
+          type: string
+          format: uuid
+        sub_key:
+          type: string
+          nullable: true
+          maxLength: 256
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+      required:
+      - addr
+      - key
+      - name
+      - sub_key
+      - type
+    BoxObjectUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        owner_id:
+          type: string
+        addr:
+          type: string
+        status:
+          type: integer
+        is_owner:
+          type: boolean
+        id_permission:
+          type: integer
+          nullable: true
+        is_one_access:
+          type: boolean
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoxAccessShareRule'
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        photo_url:
+          type: string
+          nullable: true
+        owner_short_name:
+          type: string
+          nullable: true
+        is_time_access:
+          type: boolean
+          nullable: true
+        has_access:
+          type: boolean
+          nullable: true
+        time_access:
+          allOf:
+          - $ref: '#/components/schemas/TimeRight'
+          nullable: true
+        geo_lat:
+          type: number
+          format: double
+          nullable: true
+        geo_lon:
+          type: number
+          format: double
+          nullable: true
+        kladr_id:
+          type: string
+          nullable: true
+      required:
+      - addr
+      - id
+      - id_permission
+      - is_one_access
+      - is_owner
+      - name
+      - owner_id
+      - rules
+      - status
+    BoxOpenResponseSerilize:
+      type: object
+      properties:
+        is_success:
+          type: boolean
+        status:
+          type: string
+          maxLength: 256
+      required:
+      - is_success
+      - status
+    BoxPhotoByIdRequest:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    BoxPhotoSetRequest:
+      type: object
+      properties:
+        box_id:
+          type: integer
+          title: id ящика
+        photo:
+          type: string
+          format: uri
+          title: Фото ящика
+      required:
+      - box_id
+      - photo
+    BoxRightObject:
+      type: object
+      properties:
+        user_id:
+          type: string
+        box_id:
+          type: integer
+        is_one_access:
+          type: boolean
+        id:
+          type: integer
+        phone:
+          type: string
+        user_granted_name:
+          type: string
+          nullable: true
+        is_time_access:
+          type: boolean
+          nullable: true
+      required:
+      - box_id
+      - id
+      - is_one_access
+      - phone
+      - user_id
+    BoxStatusEnum:
+      enum:
+      - 0
+      - 1
+      type: integer
+    BuildsHomeType:
+      type: object
+      properties:
+        home_id:
+          type: integer
+        home_number:
+          type: string
+      required:
+      - home_id
+      - home_number
+    BuildsStructureType:
+      type: object
+      properties:
+        build_id:
+          type: integer
+        address:
+          type: string
+        kladr_id:
+          type: string
+        homes:
+          type: array
+          items:
+            $ref: '#/components/schemas/BuildsHomeType'
+      required:
+      - address
+      - build_id
+      - homes
+      - kladr_id
+    Camera:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+          title: Имя камеры
+          maxLength: 255
+        image_url:
+          type: string
+          nullable: true
+          title: Ссылка на изображение
+        streaming_url:
+          type: string
+          nullable: true
+          title: Ссылка на поток
+        external_login:
+          type: string
+          nullable: true
+          title: Внешний логин
+        external_password:
+          type: string
+          nullable: true
+          title: Внешний пароль
+        external_url:
+          type: string
+          nullable: true
+          title: Ссылка на внешнюю систему
+        polymorphic_ctype:
+          type: integer
+          readOnly: true
+          nullable: true
+        owner:
+          type: string
+          format: uuid
+          title: Владелец
+          nullable: true
+      required:
+      - polymorphic_ctype
+    ChangePassword:
+      type: object
+      properties:
+        current_password:
+          type: string
+          title: Текущий пароль
+          maxLength: 30
+        password:
+          type: string
+          title: Пароль
+          maxLength: 30
+      required:
+      - current_password
+      - password
+    CheckPhoneRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          title: Номер телефона без +7 и 8
+          maxLength: 11
+      required:
+      - phone
+    CheckPhoneResponse:
+      type: object
+      properties:
+        short_fio:
+          type: string
+          maxLength: 50
+        id:
+          type: string
+          maxLength: 128
+      required:
+      - id
+      - short_fio
+    ControlBoxUserRequestSerilializer:
+      type: object
+      description: Сериализатор для функции открытия ящиков (пользователь и тем кому
+        дан доступ)
+      properties:
+        id:
+          type: integer
+      required:
+      - id
+    DoTypeEnum:
+      enum:
+      - open
+      - close
+      - invert
+      type: string
+    EditableBox:
+      type: object
+      properties:
+        addr:
+          type: string
+        name:
+          type: string
+      required:
+      - addr
+      - name
+    GenericResponse:
+      type: object
+      description: Сериализатор статуса выполнения запроса
+      properties:
+        status_code:
+          type: integer
+        msg:
+          type: string
+      required:
+      - msg
+      - status_code
+    GeoBoxRequest:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        radius:
+          type: number
+          format: double
+          maximum: 300
+          minimum: 0
+          default: 300.0
+          title: Радиус в метрах
+      required:
+      - lat
+      - lon
+    HistoryAccessLog:
+      type: object
+      properties:
+        phone:
+          type: string
+          nullable: true
+          title: Телефон
+          maxLength: 12
+        keycard:
+          type: string
+          nullable: true
+          title: ID карты
+          maxLength: 128
+        datetime:
+          type: string
+          format: date-time
+          title: Дата/Время
+        access_type:
+          allOf:
+          - $ref: '#/components/schemas/HistoryAccessLogAccessTypeEnum'
+          title: Тип доступа
+        do_type:
+          allOf:
+          - $ref: '#/components/schemas/DoTypeEnum'
+          title: Тип действия
+        status:
+          allOf:
+          - $ref: '#/components/schemas/HistoryAccessLogStatusEnum'
+          title: Статус
+        user:
+          type: string
+          format: uuid
+          title: Пользователь
+          nullable: true
+        box:
+          type: integer
+          nullable: true
+          title: Ящик
+      required:
+      - access_type
+      - datetime
+      - do_type
+    HistoryAccessLogAccessTypeEnum:
+      enum:
+      - site
+      - keycard
+      - personal_code
+      type: string
+    HistoryAccessLogStatusEnum:
+      enum:
+      - success
+      - fail
+      - offline
+      - not_found
+      - not_permission
+      - box_not_found
+      - keycard_not_found
+      type: string
+    KeyCardBoxList:
+      type: object
+      properties:
+        box_key:
+          type: string
+          format: uuid
+        sub_key:
+          type: string
+        keycard:
+          type: string
+          format: uuid
+        algorithm:
+          $ref: '#/components/schemas/AlgorithmEnum'
+        user_id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+      required:
+      - algorithm
+      - box_key
+      - keycard
+      - phone
+      - sub_key
+      - user_id
+    KeyCardCRUD:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        key:
+          type: string
+          title: ID карты
+          maxLength: 64
+        algorithm:
+          allOf:
+          - $ref: '#/components/schemas/AlgorithmEnum'
+          title: Используемый алгоритм
+      required:
+      - algorithm
+      - id
+      - key
+    KeyCardCheckSrerializer:
+      type: object
+      properties:
+        box_id:
+          type: string
+          format: uuid
+        box_subid:
+          type: string
+        key:
+          type: string
+        algorithm:
+          $ref: '#/components/schemas/AlgorithmEnum'
+      required:
+      - algorithm
+      - box_id
+      - key
+    PaginatedHistoryAccessLogList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryAccessLog'
+    PaginatedRuleHistoryList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleHistory'
+    PersonalCodeBox:
+      type: object
+      properties:
+        box_id:
+          type: string
+          format: uuid
+        box_subid:
+          type: string
+        personal_code:
+          type: string
+          maxLength: 5
+      required:
+      - box_id
+      - personal_code
+    PersonalCodeCreate:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 5
+        expire_datetime:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - code
+    ProfileEditRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 255
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 255
+        middle_name:
+          type: string
+          title: Отчество
+          maxLength: 255
+      required:
+      - first_name
+      - last_name
+      - middle_name
+    ProfileInfoResponse:
+      type: object
+      properties:
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        middle_name:
+          type: string
+          nullable: true
+          maxLength: 60
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          title: Аватар
+        pk:
+          type: string
+          format: uuid
+          readOnly: true
+        groups:
+          type: array
+          items:
+            type: string
+            title: Имя
+          readOnly: true
+        email:
+          type: string
+          format: email
+          title: Адрес электронной почты
+          maxLength: 254
+        user_permissions:
+          type: array
+          items:
+            type: string
+            title: Имя
+          readOnly: true
+        is_staff:
+          type: boolean
+          title: Статус персонала
+          description: Отметьте, если пользователь может входить в административную
+            часть сайта.
+        is_superuser:
+          type: boolean
+          title: Статус суперпользователя
+          description: Указывает, что пользователь имеет все права без явного их назначения.
+        phone:
+          type: string
+          nullable: true
+          title: Телефон
+          pattern: '[+78]?\d{10}'
+          maxLength: 10
+      required:
+      - groups
+      - pk
+      - user_permissions
+    RegistrationSerializerRequest:
+      type: object
+      properties:
+        recaptcha:
+          type: string
+          writeOnly: true
+        phone:
+          type: string
+          maxLength: 11
+        password:
+          type: string
+          maxLength: 64
+      required:
+      - password
+      - phone
+      - recaptcha
+    RegistrationSerializerResponse:
+      type: object
+      properties:
+        user_unique_id:
+          type: string
+          maxLength: 128
+      required:
+      - user_unique_id
+    Request:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+      required:
+      - user_id
+    ResetPasswordSMSResponse:
+      type: object
+      properties:
+        reset_id:
+          type: string
+          format: uuid
+      required:
+      - reset_id
+    ResetPasswordSMSValidateRequest:
+      type: object
+      properties:
+        recapcha:
+          type: string
+          writeOnly: true
+        reset_id:
+          type: string
+          format: uuid
+        code:
+          type: integer
+      required:
+      - code
+      - recapcha
+      - reset_id
+    ResetPasswordSetPasswordRequest:
+      type: object
+      properties:
+        recapcha:
+          type: string
+          writeOnly: true
+        token:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - recapcha
+      - token
+    ResetPaswordSMSRequest:
+      type: object
+      properties:
+        recapcha:
+          type: string
+          writeOnly: true
+        phone:
+          type: string
+          maxLength: 11
+      required:
+      - phone
+      - recapcha
+    Response:
+      type: object
+      properties:
+        is_success:
+          type: boolean
+        message:
+          type: string
+      required:
+      - is_success
+      - message
+    RuleHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        action_type:
+          allOf:
+          - $ref: '#/components/schemas/ActionTypeEnum'
+          title: Тип действия
+        datetime:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата/Время
+        previous_object:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          title: Предыдущее состояние объекта
+        new_object:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          title: Новое состояние объекта
+        box:
+          type: integer
+          title: Устройство
+        user:
+          type: string
+          format: uuid
+          title: Пользователь
+      required:
+      - action_type
+      - box
+      - datetime
+      - id
+      - user
+    SendSMSSerializerRequest:
+      type: object
+      properties:
+        recaptcha:
+          type: string
+          writeOnly: true
+        user_unique_id:
+          type: string
+          maxLength: 128
+      required:
+      - recaptcha
+      - user_unique_id
+    SendSMSSerializerResponse:
+      type: object
+      properties:
+        user_unique_id:
+          type: string
+          maxLength: 128
+      required:
+      - user_unique_id
+    TimeRight:
+      type: object
+      properties:
+        datetime_start:
+          type: string
+          nullable: true
+        datetime_end:
+          type: string
+          nullable: true
+    TokenVerify:
+      type: object
+      properties:
+        token:
+          type: string
+          writeOnly: true
+      required:
+      - token
+    TypeEnum:
+      enum:
+      - postomat_single_lock
+      - simple_lock
+      type: string
+    VerifyUserSerializerRequest:
+      type: object
+      properties:
+        recaptcha:
+          type: string
+          writeOnly: true
+        user_unique_id:
+          type: string
+        code:
+          type: integer
+      required:
+      - code
+      - recaptcha
+      - user_unique_id
+    VerifyUserSerializerResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+          readOnly: true
+      required:
+      - status
+    WeekdaysEnum:
+      enum:
+      - mo
+      - tu
+      - we
+      - th
+      - fr
+      - sa
+      - su
+      type: string
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    jwtAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "J"
+    oauth2:
+      type: oauth2
+      flows: {}
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
